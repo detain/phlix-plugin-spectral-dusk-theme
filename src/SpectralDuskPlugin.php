@@ -20,10 +20,39 @@ use Psr\Container\ContainerInterface;
  *
  * A bioluminescent teal-cyan aesthetic with deep purple undertones,
  * evoking the luminous hush of deep twilight.
+ *
+ * @package Phlix\SpectralDusk
+ * @since 1.0.0
  */
 final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterface
 {
     public const SOURCE_NAME = 'spectral-dusk';
+
+    /**
+     * Nothing to do — the host registers the themes off the `instanceof`.
+     *
+     * @param ContainerInterface $container The host container (unused).
+     */
+    public function onEnable(ContainerInterface $container): void
+    {
+    }
+
+    /**
+     * Nothing to do — the host deregisters this source by name on disable.
+     */
+    public function onDisable(): void
+    {
+    }
+
+    /**
+     * A theme plugin subscribes to no events.
+     *
+     * @return array<class-string, string|callable> Always empty.
+     */
+    public function subscribedEvents(): array
+    {
+        return [];
+    }
 
     public function themeSourceName(): string
     {
@@ -102,25 +131,5 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                 ],
             ],
         ];
-    }
-
-    public function onEnable(ContainerInterface $container): void
-    {
-        // No-op: theme registration is declarative via ThemeSourceInterface
-    }
-
-    public function onDisable(): void
-    {
-        // No-op: theme cleanup is handled by the host system
-    }
-
-    /**
-     * A theme plugin subscribes to no events.
-     *
-     * @return array<class-string, string|callable> Always empty.
-     */
-    public function subscribedEvents(): array
-    {
-        return [];
     }
 }
