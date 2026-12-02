@@ -11,30 +11,69 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * Contrast contract law for the shipped token palette (scoped: --text-subtle).
+ * Contrast contract law for the shipped token palette.
  *
- * `--text-subtle` carries form labels, placeholders and hints (phlix-ui
- * AuthField.vue renders labels at --text-2xs semibold with this token;
- * Input `::placeholder`, Combobox and secondary metadata consume it —
- * 260 live `var(--text-subtle` reads in its src/ excluding dev/,
- * measured 2026-11-06 at origin/master `eb9e991c`) — body-text tier,
- * so WCAG 1.4.3 demands AA (>= 4.5:1) on every ground the theme
- * actually paints. Both built-in
- * baselines hold that bar for the same token (nocturne 5.36, midnight 5.05
- * on their own bg); the previously-shipped #7a6b8a measured 4.19/4.05/3.86/3.59 on
- * bg/surface/surface-2/surface-3 (review theme-spectral-dusk__webux.md M1),
- * dragging the secondary text system under AA whenever this theme is active.
+ * The token contract (phlix-tokens src/css/colors.css, consumed by the shipped
+ * SPA through phlix-ui applyThemeTokens) assigns each role a WCAG floor,
+ * measured on the grounds it is actually painted on:
+ *
+ *  - `--accent-text` is the accent color AS foreground text/icon — it must
+ *    reach AA (>= 4.5:1) on every background and surface. The ui sites
+ *    consuming it (`color: var(--accent-text)`) sit on the elevation stack —
+ *    spinner, avatar initials, wordmark dot, toast action, combobox
+ *    selection. Spectral's #00ffe5 measures 13.71–16.03:1 on these grounds.
+ *    The ink-on-fill role is `--text-on-accent`, pinned against `--accent`.
+ *    A near-black duplicated into `--accent-text` renders every accent-text
+ *    site invisible on this theme's dark ground (phantom-mint's M1 class,
+ *    measured 1.03–1.13:1 there; this palette's own #06030a would measure
+ *    1.00–1.17:1 — the step's scratch mutation probe reproduces the red).
+ *  - `--text-on-accent` is the dark ink drawn on the accent fill; #06030a on
+ *    #00e5cc measures 12.76:1, pinned against the 4.5:1 AA floor.
+ *  - `--text-subtle` carries form labels, placeholders and hints (phlix-ui
+ *    AuthField.vue renders labels at --text-2xs semibold with this token;
+ *    Input `::placeholder`, Combobox and secondary metadata consume it —
+ *    260 live `var(--text-subtle` reads in its src/ excluding dev/,
+ *    measured 2026-11-06 at origin/master `eb9e991c`) — body-text tier,
+ *    so WCAG 1.4.3 demands AA (>= 4.5:1) on every ground the theme
+ *    actually paints. Both built-in
+ *    baselines hold that bar for the same token (nocturne 5.36, midnight 5.05
+ *    on their own bg); the previously-shipped #7a6b8a measured 4.19/4.05/3.86/3.59 on
+ *    bg/surface/surface-2/surface-3 (review theme-spectral-dusk__webux.md M1),
+ *    dragging the secondary text system under AA whenever this theme is active.
+ *  - `--accent-ring` is the sole desktop focus cue (the ui paints it as
+ *    `box-shadow: 0 0 0 Npx var(--accent-ring)` after `outline: none`), so
+ *    the COMPOSITED result over each painted ground is the visible boundary
+ *    and must reach the WCAG 1.4.11 non-text minimum (>= 3:1) against that
+ *    ground. Spectral's owner-gated .45 alpha composites worst at 3.07:1 on
+ *    --surface-3 — the estate's thinnest honest 1.4.11 margin (0.07), which
+ *    is exactly what this pin protects: an alpha drop to .44 measures 2.99:1
+ *    and reddens the law. The FULL cross-adjacency form of this law
+ *    (phantom-mint: every painted ground against every adjacent ground) is
+ *    NOT asserted on this palette because its wide elevation range drags the
+ *    off-diagonal to 2.67:1 (painted on --bg, adjacent --surface-3) at the
+ *    owner-watermarked .45 alpha — the cure is a token-value lift the src
+ *    KNOWN LIMITATION docblock parks behind the W-min157 ask-quote, so the
+ *    weakness is disclosed here rather than silently dropped.
  *
  * Values are parsed from providedThemes() so the law follows the palette;
  * it is not a duplicated constant table. Translucent layers are composited
  * source-over exactly as the browser paints them. The WCAG 2.x math is
  * recomputed here from the hexes themselves — no external fixture to drift.
+ *
+ * The accent-text, text-on-accent and ring legs are ported from the family
+ * law reference phlix-plugin-phantom-mint-theme/tests/TokenContrastTest.php
+ * (read-only source), with the ring leg adapted to the composited-per-ground
+ * shape the jade/obsidian/emerald siblings use when the alpha is owner-gated;
+ * the --text-subtle legs are this repo's original law.
  */
 #[CoversClass(SpectralDuskPlugin::class)]
 final class TokenContrastTest extends TestCase
 {
     /** WCAG 1.4.3 AA floor for normal-size text. */
     private const AA_TEXT_RATIO = 4.5;
+
+    /** WCAG 1.4.11 floor for the focus-indicator boundary against its ground. */
+    private const NON_TEXT_RATIO = 3.0;
 
     private SpectralDuskPlugin $plugin;
 
@@ -57,7 +96,7 @@ final class TokenContrastTest extends TestCase
     }
 
     /**
-     * Every opaque or composited ground --text-subtle is painted on.
+     * Every opaque or composited ground a painted role is displayed on.
      *
      * @return array<string, string>
      */
@@ -89,6 +128,71 @@ final class TokenContrastTest extends TestCase
         ]);
 
         return $grounds;
+    }
+
+    #[Test]
+    public function testAccentTextMeetsAaAsForegroundOnEveryGround(): void
+    {
+        $ink = $this->tokens()['--accent-text'];
+
+        foreach ($this->grounds() as $name => $ground) {
+            $ratio = $this->contrastRatio($ink, $ground);
+            $this->assertGreaterThanOrEqual(
+                self::AA_TEXT_RATIO,
+                $ratio,
+                sprintf(
+                    '--accent-text %s on %s (%s) is %.2f:1 — below the 4.5:1 AA foreground floor; '
+                    . 'the accent hue rendered as text is the role (colors.css contract), '
+                    . 'the ink-on-accent-fill role belongs to --text-on-accent',
+                    $ink,
+                    $name,
+                    $ground,
+                    $ratio
+                )
+            );
+        }
+    }
+
+    #[Test]
+    public function testTextOnAccentMeetsAaAsInkOnTheAccentFill(): void
+    {
+        $tokens = $this->tokens();
+        $ratio = $this->contrastRatio($tokens['--text-on-accent'], $tokens['--accent']);
+
+        $this->assertGreaterThanOrEqual(
+            self::AA_TEXT_RATIO,
+            $ratio,
+            sprintf(
+                '--text-on-accent %s on --accent %s is %.2f:1 — below the 4.5:1 AA floor',
+                $tokens['--text-on-accent'],
+                $tokens['--accent'],
+                $ratio
+            )
+        );
+    }
+
+    #[Test]
+    public function testAccentRingCompositesAboveTheFocusIndicatorFloorOnEveryGround(): void
+    {
+        $ring = $this->parseRgba($this->tokens()['--accent-ring']);
+
+        foreach ($this->grounds() as $name => $hex) {
+            $ground = $this->parseHex($hex);
+            $painted = $this->compositeOver($ring, $ground);
+            $ratio = $this->contrastRatioRgb($painted, $ground);
+            $this->assertGreaterThanOrEqual(
+                self::NON_TEXT_RATIO,
+                $ratio,
+                sprintf(
+                    '--accent-ring composited over %s is %s: %.2f:1 — below the 3:1 WCAG 1.4.11 '
+                    . 'non-text minimum; the .45 alpha is the estate\'s thinnest honest pass '
+                    . '(worst 3.07 on --surface-3, margin 0.07) and lowering it reddens this law',
+                    $name,
+                    $this->toHex($painted),
+                    $ratio
+                )
+            );
+        }
     }
 
     #[Test]

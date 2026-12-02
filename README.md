@@ -18,7 +18,7 @@ A bioluminescent teal-cyan UI theme for Phlix with deep purple undertones.
 | `--accent-hover` | `#33ffe8` | Hover state for accent |
 | `--accent-active` | `#00b8a3` | Active/pressed state |
 | `--accent-soft` | `rgba(0, 229, 204, 0.12)` | Soft accent for backgrounds |
-| `--accent-ring` | `rgba(0, 229, 204, 0.45)` | Focus rings and outlines |
+| `--accent-ring` | `rgba(0, 229, 204, 0.45)` | Focus rings and outlines — composited boundary clears WCAG 1.4.11 ≥3:1 on every ground (worst 3.07 on `--surface-3`, the estate's thinnest 1.4.11 margin; alpha is owner-gated, see src docblock) |
 | `--accent-text` | `#00ffe5` | The accent color as foreground text/icon — AA (≥4.5:1) on bg/surface (not the general text role; that is `--text`) |
 
 ### Backgrounds & Surfaces
