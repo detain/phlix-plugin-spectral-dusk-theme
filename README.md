@@ -63,7 +63,7 @@ shipped SPA still reads it — live `var()` consumers in `phlix-ui`
 WebhookLogs page reads four of them in fallback form):
 `--color-bg` (4 reads), `--color-surface` (6), `--color-text` (9),
 `--color-text-muted` (15), `--color-border` (8); read counts re-measured
-2026-12-04 at `phlix-ui` origin/master `14eb7ca8`, component-only —
+2026-12-02 at `phlix-ui` origin/master `14eb7ca8`, component-only —
 exact-form `var(--NAME)` reads in `phlix-ui`'s `src` tree (`*.vue` / `*.ts`
 components), excluding the `deadColorTokens.test.ts` pin literals and the
 dev-only `swatches.html` page; WebhookLogs' fallback-form `var(--NAME, hex)`
@@ -109,7 +109,7 @@ and the admin UpdateAvailableBanner), `--color-primary` (3 shipped-SPA
 photo-page reads since the 2026-11-29 photo work, plus the dev-only preview
 page), `--color-error-bg` (2 reads, ParentalControlsPage) and the four
 non-`-bg` status aliases (5 reads, consistent on both paths); the remaining
-10 measure zero in any form. Read counts re-measured 2026-12-04 at
+10 measure zero in any form. Read counts re-measured 2026-12-02 at
 `phlix-ui` origin/master `14eb7ca8`, the same method as the stamped set
 above.
 
