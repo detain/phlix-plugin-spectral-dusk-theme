@@ -75,7 +75,7 @@ final class SpectralDuskPluginTest extends TestCase
     #[Test]
     public function testOnEnableDoesNotThrow(): void
     {
-        $container = $this->createMock(\Psr\Container\ContainerInterface::class);
+        $container = $this->createStub(\Psr\Container\ContainerInterface::class);
 
         // Should not throw
         $this->plugin->onEnable($container);
