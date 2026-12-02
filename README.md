@@ -59,10 +59,15 @@ A bioluminescent teal-cyan UI theme for Phlix with deep purple undertones.
 Five of the tokens above are deliberately duplicated under their deprecated
 `--color-*` alias names. The alias family predates the modern tokens and the
 shipped SPA still reads it — live `var()` consumers in `phlix-ui`
-(PhotoView/PhotoAlbum pages and the admin WebhookLogs page): `--color-bg`
-(4 reads), `--color-surface` (11), `--color-text` (2), `--color-text-muted`
-(7), `--color-border` (13); read counts measured 2026-11-06 at `phlix-ui`
-origin/master `eb9e991c`.
+(principal readers: the PhotoView/PhotoAlbum/MyServers pages; the admin
+WebhookLogs page reads four of them in fallback form):
+`--color-bg` (4 reads), `--color-surface` (6), `--color-text` (9),
+`--color-text-muted` (15), `--color-border` (8); read counts re-measured
+2026-12-04 at `phlix-ui` origin/master `14eb7ca8`, component-only —
+exact-form `var(--NAME)` reads in `phlix-ui`'s `src` tree (`*.vue` / `*.ts`
+components), excluding the `deadColorTokens.test.ts` pin literals and the
+dev-only `swatches.html` page; WebhookLogs' fallback-form `var(--NAME, hex)`
+sites are catalogued in the step register.
 
 | Alias | Value | Modern twin |
 |-------|-------|-------------|
@@ -98,12 +103,15 @@ exists to prevent — disclosed here rather than cured, because closing it
 means adding nine alias values to the payload, and token values are
 owner-watermark.
 
-Only 5 of the 17 have any live `var()` reader in `phlix-ui`: the diverging
+Only 7 of the 17 have any live `var()` reader in `phlix-ui`: the diverging
 `--color-text-secondary` (8 reads — the SyncPlay and ParentalControls pages
-and the admin UpdateAvailableBanner) and the four non-`-bg` status aliases
-(5 reads, consistent on both paths); the remaining 12 measure zero. Read
-counts re-measured 2026-11-06 at `phlix-ui` origin/master `eb9e991c`, the
-same method as the stamped set above.
+and the admin UpdateAvailableBanner), `--color-primary` (3 shipped-SPA
+photo-page reads since the 2026-11-29 photo work, plus the dev-only preview
+page), `--color-error-bg` (2 reads, ParentalControlsPage) and the four
+non-`-bg` status aliases (5 reads, consistent on both paths); the remaining
+10 measure zero in any form. Read counts re-measured 2026-12-04 at
+`phlix-ui` origin/master `14eb7ca8`, the same method as the stamped set
+above.
 
 ### Inheritance
 
