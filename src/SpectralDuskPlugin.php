@@ -101,18 +101,24 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                     '--text-muted'        => '#a89bb8',
                     '--text-subtle'       => '#8d7ea4',
                     // Cured [S-themes-01] (retires the W-min157 parked
-                    // limitation for this tier): --text-faint is AA-bound
-                    // ink, not a decorative rung. The ui paints it as hint
-                    // copy on --bg/--surface and as ::placeholder ink on
-                    // --surface-2 and the color-mix'd modal input ground
-                    // (phlix-ui CommandPalette, SyncPlayModal inputs);
-                    // WCAG 1.4.3 grants placeholders no exemption. The old
-                    // #4a3d5c measured 1.76-2.06 across those grounds;
-                    // #837897 clears AA on every painted ground (4.97 bg /
-                    // 4.81 surface / 4.58 surface-2 / 4.77 modal composite)
-                    // and stays strictly below --text-subtle's #8d7ea4 in
-                    // luminance (the ramp-order law still convicts any
-                    // flip). Pinned in tests/TokenContrastTest.php.
+                    // limitation for this tier; evidence corrected in
+                    // fix1): the ui paints --text-faint today as the
+                    // --surface-2 command-palette placeholder (phlix-ui
+                    // CommandPalette.vue .phlix-cmdk__input::placeholder
+                    // - a real surface-2 defect this cure fixes) and as
+                    // IndexRail empty-state ink on --bg. Modal inputs
+                    // and hint rows read --text-subtle today, and ui
+                    // tokens/contrast.test.ts still marks --text-faint
+                    // WCAG-exempt; the --surface, opaque --surface-2
+                    // and modal-composite pins are DEFENSIVE coverage
+                    // for the moment that law-sync lands. The old
+                    // #4a3d5c measured 1.76-2.06 across the grounds
+                    // faint reaches; #837897 clears every asserted
+                    // ground (4.97 bg / 4.81 surface / 4.58 surface-2
+                    // / 4.76 modal composite) and stays strictly below
+                    // --text-subtle's #8d7ea4 in luminance (the ramp-
+                    // order law still convicts any flip). Pinned in
+                    // tests/TokenContrastTest.php.
                     '--text-faint'        => '#837897',
                     '--text-on-accent'    => '#06030a',
                     '--border'            => '#1e1528',
