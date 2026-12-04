@@ -100,22 +100,20 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                     '--text'              => '#e8e0f0',
                     '--text-muted'        => '#a89bb8',
                     '--text-subtle'       => '#8d7ea4',
-                    // KNOWN LIMITATION (owner-gated value; do not silently
-                    // re-tune here — W-min157 ask-quote). The faintest ramp
-                    // rung reproduces the family tell at 1.76–2.06:1:
-                    // measured 2.06 on --bg, 1.99 on --surface, 1.90/1.76 on
-                    // --surface-2/-3, 2.01 on the color-mix'd input ground
-                    // phlix-ui paints --text-faint ::placeholder on (e.g.
-                    // SyncPlayModal.vue `.syncplay-modal__input` —
-                    // AuthField.vue's placeholder reads --text-subtle),
-                    // plus the login/signup footnote rows — all far below
-                    // the 4.5:1 body floor and under even WCAG 3:1. Root
-                    // cause is estate-side (every built-in's faint sits
-                    // ~2:1 and the UI loads this rung with hint copy), but
-                    // the theme owns the value: a lift to ≥3:1 (~#6a5b7d
-                    // mauve-consistent) is parked for the owner's family
-                    // decision. [review webux m2]
-                    '--text-faint'        => '#4a3d5c',
+                    // Cured [S-themes-01] (retires the W-min157 parked
+                    // limitation for this tier): --text-faint is AA-bound
+                    // ink, not a decorative rung. The ui paints it as hint
+                    // copy on --bg/--surface and as ::placeholder ink on
+                    // --surface-2 and the color-mix'd modal input ground
+                    // (phlix-ui CommandPalette, SyncPlayModal inputs);
+                    // WCAG 1.4.3 grants placeholders no exemption. The old
+                    // #4a3d5c measured 1.76-2.06 across those grounds;
+                    // #837897 clears AA on every painted ground (4.97 bg /
+                    // 4.81 surface / 4.58 surface-2 / 4.77 modal composite)
+                    // and stays strictly below --text-subtle's #8d7ea4 in
+                    // luminance (the ramp-order law still convicts any
+                    // flip). Pinned in tests/TokenContrastTest.php.
+                    '--text-faint'        => '#837897',
                     '--text-on-accent'    => '#06030a',
                     '--border'            => '#1e1528',
                     '--border-subtle'     => '#140f1c',
