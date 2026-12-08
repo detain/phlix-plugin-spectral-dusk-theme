@@ -175,7 +175,11 @@ final class TokenContrastTest extends TestCase
             $tokens = $theme['tokens'] ?? null;
             $this->assertIsArray($tokens);
             $this->assertArrayHasKey($id, self::TOKEN_COUNTS);
-            $this->assertCount(self::TOKEN_COUNTS[$id], $tokens, sprintf('Theme %s shipped a different raw token count', $id));
+            $this->assertCount(
+                self::TOKEN_COUNTS[$id],
+                $tokens,
+                sprintf('Theme %s shipped a different raw token count', $id)
+            );
             $raw[$id] = true;
         }
 
@@ -192,7 +196,15 @@ final class TokenContrastTest extends TestCase
                 $this->assertGreaterThanOrEqual(
                     self::AA_TEXT_RATIO,
                     $ratio,
-                    sprintf('Theme %s: --accent-text %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $name, $ground, $ratio)
+                    sprintf(
+                        'Theme %s: --accent-text %s on %s (%s) is %.2f:1 —'
+                        . ' below the 4.5:1 AA floor',
+                        $id,
+                        $ink,
+                        $name,
+                        $ground,
+                        $ratio
+                    )
                 );
             }
         }
@@ -212,7 +224,15 @@ final class TokenContrastTest extends TestCase
                 $this->assertGreaterThanOrEqual(
                     self::AA_TEXT_RATIO,
                     $ratio,
-                    sprintf('Theme %s: --text-subtle %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $name, $ground, $ratio)
+                    sprintf(
+                        'Theme %s: --text-subtle %s on %s (%s) is %.2f:1 —'
+                        . ' below the 4.5:1 AA floor',
+                        $id,
+                        $ink,
+                        $name,
+                        $ground,
+                        $ratio
+                    )
                 );
             }
         }
@@ -236,7 +256,15 @@ final class TokenContrastTest extends TestCase
                 $this->assertGreaterThanOrEqual(
                     self::AA_TEXT_RATIO,
                     $ratio,
-                    sprintf('Theme %s: --text-faint %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $name, $ground, $ratio)
+                    sprintf(
+                        'Theme %s: --text-faint %s on %s (%s) is %.2f:1 —'
+                        . ' below the 4.5:1 AA floor',
+                        $id,
+                        $ink,
+                        $name,
+                        $ground,
+                        $ratio
+                    )
                 );
             }
         }
@@ -252,7 +280,12 @@ final class TokenContrastTest extends TestCase
                 $this->assertLessThan(
                     $subtle,
                     $faint,
-                    sprintf('Theme %s: --text-faint must stay strictly less prominent than --text-subtle on %s — the cure must lift, not flatten', $id, $name)
+                    sprintf(
+                        'Theme %s: --text-faint must stay strictly less'
+                        . ' prominent than --text-subtle on %s — the cure must lift, not flatten',
+                        $id,
+                        $name
+                    )
                 );
             }
         }
@@ -268,7 +301,14 @@ final class TokenContrastTest extends TestCase
             $this->assertGreaterThanOrEqual(
                 self::AA_TEXT_RATIO,
                 $ratio,
-                sprintf('Theme %s: --text-on-accent %s on --accent fill %s is %.2f:1 — below the 4.5:1 AA floor', $id, $ink, $fill, $ratio)
+                sprintf(
+                    'Theme %s: --text-on-accent %s on --accent fill %s is'
+                    . ' %.2f:1 — below the 4.5:1 AA floor',
+                    $id,
+                    $ink,
+                    $fill,
+                    $ratio
+                )
             );
         }
     }
@@ -294,7 +334,16 @@ final class TokenContrastTest extends TestCase
                     $this->assertGreaterThanOrEqual(
                         self::AA_TEXT_RATIO,
                         $ratio,
-                        sprintf('Theme %s: %s %s on %s (%s) is %.2f:1 — below the 4.5:1 AA floor', $id, $inkKey, $ink, $name, $ground, $ratio)
+                        sprintf(
+                            'Theme %s: %s %s on %s (%s) is %.2f:1 — below the'
+                            . ' 4.5:1 AA floor',
+                            $id,
+                            $inkKey,
+                            $ink,
+                            $name,
+                            $ground,
+                            $ratio
+                        )
                     );
                 }
             }
@@ -331,7 +380,14 @@ final class TokenContrastTest extends TestCase
                         $documentedRatio,
                         $ratio,
                         0.02,
-                        sprintf('Theme %s: the documented ratio for %s on %s drifted from %.2f', $id, $inkKey, $name, $documentedRatio)
+                        sprintf(
+                            'Theme %s: the documented ratio for %s on %s'
+                            . ' drifted from %.2f',
+                            $id,
+                            $inkKey,
+                            $name,
+                            $documentedRatio
+                        )
                     );
                 }
             }
@@ -349,7 +405,16 @@ final class TokenContrastTest extends TestCase
                 $this->assertGreaterThanOrEqual(
                     self::NON_TEXT_RATIO,
                     $ratio,
-                    sprintf('Theme %s: --accent-ring %s painted on %s composites to %s — %.2f:1 against its ground is below the 3:1 non-text floor', $id, $tokens['--accent-ring'], $name, $painted, $ratio)
+                    sprintf(
+                        'Theme %s: --accent-ring %s painted on %s composites'
+                        . ' to %s — %.2f:1 against its ground is below the 3:1'
+                        . ' non-text floor',
+                        $id,
+                        $tokens['--accent-ring'],
+                        $name,
+                        $painted,
+                        $ratio
+                    )
                 );
             }
         }
@@ -553,9 +618,18 @@ final class TokenContrastTest extends TestCase
             '--surface' => $tokens['--surface'],
             '--surface-2' => $tokens['--surface-2'],
             '--surface-3' => $tokens['--surface-3'],
-            '--surface-glass on --bg' => $this->toHex($this->compositeOver($this->parseRgba($tokens['--surface-glass']), $bg)),
-            '--surface-glass-strong on --bg' => $this->toHex($this->compositeOver($this->parseRgba($tokens['--surface-glass-strong']), $bg)),
-            'input fill on --bg' => $this->toHex($this->compositeOver([$surface[0], $surface[1], $surface[2], self::INPUT_SURFACE_ALPHA], $bg)),
+            '--surface-glass on --bg' => $this->toHex(
+                $this->compositeOver($this->parseRgba($tokens['--surface-glass']), $bg)
+            ),
+            '--surface-glass-strong on --bg' => $this->toHex(
+                $this->compositeOver($this->parseRgba($tokens['--surface-glass-strong']), $bg)
+            ),
+            'input fill on --bg' => $this->toHex(
+                $this->compositeOver(
+                    [$surface[0], $surface[1], $surface[2], self::INPUT_SURFACE_ALPHA],
+                    $bg
+                )
+            ),
         ];
     }
 
