@@ -12,6 +12,74 @@ use Phlix\SpectralDusk\SpectralDuskPlugin;
 #[CoversClass(SpectralDuskPlugin::class)]
 final class SpectralDuskPluginTest extends TestCase
 {
+    // Verbatim mirror of phlix-server src/Theming/ThemeTokenValidator's
+    // accepted token-value shapes, ported with the current-generation value
+    // law [S-themes-003, findings themes-003 + themes-004] from the
+    // emerald-abyss family shape (EmeraldAbyssPluginTest :109). Server coords
+    // at its current master: MAX_VALUE_LENGTH :102, HEX_PATTERN :107-108,
+    // NUMBER_PATTERN :115, PX_PATTERN :126, FUNCTION_PATTERN :133-135,
+    // ARGUMENT :140, KEYWORDS :147, isSafeValue :255-272. Copied so this
+    // suite refuses exactly what the server would refuse at enable time;
+    // re-check against the server if they move.
+    private const SERVER_MAX_VALUE_LENGTH = 128;
+    private const SERVER_HEX_PATTERN =
+        '/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})\z/';
+    private const SERVER_NUMBER_PATTERN = '/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)\z/';
+    private const SERVER_PX_PATTERN = '/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?i:px)\z/';
+    private const SERVER_ARGUMENT = '[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:%|(?i:deg))?';
+    private const SERVER_FUNCTION_PATTERN =
+        '/^(?i:rgba?|hsla?)\((?:[ ]*)' . self::SERVER_ARGUMENT
+        . '(?:(?:[ ]*)[,\/](?:[ ]*)' . self::SERVER_ARGUMENT . '){2,3}(?:[ ]*)\)\z/';
+    /**
+     * @var list<string>
+     */
+    private const SERVER_KEYWORDS = ['transparent', 'currentcolor'];
+
+    /**
+     * Ring table: the translucent tokens tests/TokenContrastTest.php
+     * composites through its parseRgba(). The host grammar above would also
+     * accept looser colour-function spellings (space-separated channels,
+     * percentages, hsl); the contrast law ERRORs on anything outside this
+     * exact literal shape, so the value law binds the shipped form as
+     * positive law [S-themes-003].
+     *
+     * @var list<string>
+     */
+    private const RING_TOKENS = ['--accent-ring', '--surface-glass', '--surface-glass-strong'];
+    private const CONTRAST_RGBA_PATTERN =
+        '/^rgba\((\d{1,3}), (\d{1,3}), (\d{1,3}), (0?\.\d+|1|0)\)$/';
+
+    /**
+     * Adjacency pairs: every ordered pair of raw ground tokens the ring law
+     * sweeps. Spectral's contrast suite binds the same-ground ring today and
+     * the full cross-adjacency matrix arrives with the S-themes-004 port, so
+     * all 4x4 pairs of the elevation stack are pinned here to the strict
+     * #rrggbb form those legs' parseHex() consumes. The two composited glass
+     * grounds and the input fill of the seven-ground sweep derive from tokens
+     * already bound by this table and RING_TOKENS [S-themes-003].
+     *
+     * @var list<array{0: string, 1: string}>
+     */
+    private const ADJACENCY_PAIRS = [
+        ['--bg', '--bg'],
+        ['--bg', '--surface'],
+        ['--bg', '--surface-2'],
+        ['--bg', '--surface-3'],
+        ['--surface', '--bg'],
+        ['--surface', '--surface'],
+        ['--surface', '--surface-2'],
+        ['--surface', '--surface-3'],
+        ['--surface-2', '--bg'],
+        ['--surface-2', '--surface'],
+        ['--surface-2', '--surface-2'],
+        ['--surface-2', '--surface-3'],
+        ['--surface-3', '--bg'],
+        ['--surface-3', '--surface'],
+        ['--surface-3', '--surface-2'],
+        ['--surface-3', '--surface-3'],
+    ];
+    private const CONTRAST_HEX_PATTERN = '/^#[0-9a-fA-F]{6}$/';
+
     private SpectralDuskPlugin $plugin;
 
     protected function setUp(): void
@@ -67,9 +135,90 @@ final class SpectralDuskPluginTest extends TestCase
         foreach ($tokens as $token => $value) {
             $this->assertIsString($value, "Token {$token} must have a string value");
             $this->assertNotEmpty($value, "Token {$token} must not be empty");
-            // Verify NO var() references - all values must be literal CSS values
-            $this->assertStringNotContainsString('var(', $value, "Token {$token} must not contain var() references");
-            $this->assertStringNotContainsString('url(', $value, "Token {$token} must not contain url() references");
+            // Current-generation value law [S-themes-003, finding themes-004]:
+            // the legacy generation was these two substring denials only, so
+            // '#garbage' and 'url(evil)'-shaped values outside the accepted
+            // productions sailed through. Every value must pass the server's
+            // enable-time isSafeValue() grammar (mirrored below) — var()/url()
+            // need no dedicated rejection, since neither matches any accepted
+            // production and the grammar refuses ALL off-grammar values, not
+            // just self-referencing var() ones.
+            $this->assertTrue(
+                self::valuePassesServerGrammar($value),
+                "Token {$token} value '{$value}' fails the server's isSafeValue() grammar"
+            );
+        }
+    }
+
+    /**
+     * Byte-faithful port of the server's ThemeTokenValidator::isSafeValue()
+     * (trim, length cap, lowercase keyword, hex/function/number/px grammars).
+     */
+    private static function valuePassesServerGrammar(string $value): bool
+    {
+        $trimmed = trim($value);
+
+        if ($trimmed === '' || strlen($trimmed) > self::SERVER_MAX_VALUE_LENGTH) {
+            return false;
+        }
+
+        if (in_array(strtolower($trimmed), self::SERVER_KEYWORDS, true)) {
+            return true;
+        }
+
+        return preg_match(self::SERVER_HEX_PATTERN, $trimmed) === 1
+            || preg_match(self::SERVER_FUNCTION_PATTERN, $trimmed) === 1
+            || preg_match(self::SERVER_NUMBER_PATTERN, $trimmed) === 1
+            || preg_match(self::SERVER_PX_PATTERN, $trimmed) === 1;
+    }
+
+    /**
+     * Ring table law [S-themes-003, findings themes-003 + themes-004]: the
+     * translucent tokens the contrast suite composites must carry the exact
+     * literal `rgba(r, g, b, a)` shape its parseRgba() consumes — the host
+     * grammar accepts looser colour-function spellings the ring law then
+     * ERRORs on, so the shipped form is bound as positive law here.
+     */
+    #[Test]
+    public function testRingTokensCarryTheContrastLawRgbaShape(): void
+    {
+        foreach ($this->plugin->providedThemes() as $theme) {
+            foreach (self::RING_TOKENS as $token) {
+                $value = $theme['tokens'][$token] ?? null;
+                $this->assertIsString($value, "Ring token {$token} must ship a string value");
+                $this->assertSame(
+                    1,
+                    preg_match(self::CONTRAST_RGBA_PATTERN, $value),
+                    "Ring token {$token} value '{$value}' is not the literal "
+                        . 'rgba(r, g, b, a) shape the contrast law parses'
+                );
+            }
+        }
+    }
+
+    /**
+     * Adjacency-pairs law [S-themes-003]: every ordered pair of raw ground
+     * tokens the ring/adjacency sweep binds must carry the strict 6-digit
+     * #rrggbb its parseHex() consumes. A 3- or 8-digit hex passes the host
+     * grammar above yet crashes the adjacency leg — this table closes that
+     * gap ahead of the full cross-adjacency port (S-themes-004).
+     */
+    #[Test]
+    public function testAdjacencyGroundPairsCarryTheContrastLawHexShape(): void
+    {
+        foreach ($this->plugin->providedThemes() as $theme) {
+            foreach (self::ADJACENCY_PAIRS as [$ground, $adjacent]) {
+                foreach ([$ground, $adjacent] as $token) {
+                    $value = $theme['tokens'][$token] ?? null;
+                    $this->assertIsString($value, "Ground token {$token} must ship a string value");
+                    $this->assertSame(
+                        1,
+                        preg_match(self::CONTRAST_HEX_PATTERN, $value),
+                        "Adjacency operand {$token} value '{$value}' is not the strict "
+                            . '#rrggbb shape the ring adjacency law parses'
+                    );
+                }
+            }
         }
     }
 
