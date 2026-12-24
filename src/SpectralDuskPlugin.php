@@ -26,6 +26,13 @@ use Psr\Container\ContainerInterface;
  */
 final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterface
 {
+    /**
+     * Canonical provenance key for this source.
+     *
+     * The host keys the registry's provenance map on this, so re-enabling
+     * REPLACES this plugin's themes instead of duplicating them, and disabling
+     * removes exactly this id. Keep it constant across versions.
+     */
     public const SOURCE_NAME = 'spectral-dusk';
 
     /**
@@ -73,6 +80,7 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                 'dark'    => true,
                 'extends' => 'midnight',
                 'tokens'  => [
+                    // Accent ramp — bioluminescent teal-cyan.
                     '--accent'            => '#00e5cc',
                     '--accent-hover'      => '#33ffe8',
                     '--accent-active'     => '#00b8a3',
@@ -91,12 +99,14 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                     '--accent-soft'       => 'rgba(0, 229, 204, 0.12)',
                     '--accent-ring'       => 'rgba(0, 229, 204, 0.45)',
                     '--accent-text'       => '#00ffe5',
+                    // Background + elevation stack — deep purple undertones.
                     '--bg'                => '#06030a',
                     '--surface'           => '#0d0812',
                     '--surface-2'         => '#170d1f',
                     '--surface-3'         => '#221428',
                     '--surface-glass'     => 'rgba(13, 8, 18, 0.68)',
                     '--surface-glass-strong' => 'rgba(6, 3, 10, 0.85)',
+                    // Text ramp — cool lilac whites down to the faint tier.
                     '--text'              => '#e8e0f0',
                     '--text-muted'        => '#a89bb8',
                     '--text-subtle'       => '#8d7ea4',
@@ -137,9 +147,11 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                     '--border'            => '#1e1528',
                     '--border-subtle'     => '#140f1c',
                     '--border-strong'     => '#302640',
+                    // Atmosphere.
                     '--grain-opacity'     => '0.035',
                     '--vignette'          => 'rgba(30, 0, 40, 0.65)',
                     '--ambient'           => 'rgba(120, 60, 180, 0.18)',
+                    // Legacy `--color-*` aliases — only the ones the shipped SPA still reads.
                     '--color-bg'          => '#06030a',
                     '--color-surface'     => '#0d0812',
                     '--color-text'        => '#e8e0f0',
