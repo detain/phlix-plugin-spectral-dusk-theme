@@ -4,6 +4,24 @@
     <file>src</file>
     <file>tests</file>
     <file>dev-stubs</file>
+    <file>scripts</file>
     <exclude-pattern>vendor/</exclude-pattern>
     <rule ref="PSR12"/>
+    <!--
+        scripts/security-audit-check.php joins the ruleset [S-themes-011,
+        finding themes-028; family pattern as landed in arctic/emerald/jade/
+        mystic/obsidian/phantom-mint/phantom-violet/volcanic]. The script is
+        the S440 CI gate: a CLI entry script that declares helper symbols
+        AND runs top-level logic — the executable layout IS its contract (the
+        guard suite scans its body). PSR-1's side-effects rule is
+        structurally unsatisfiable there, so it is scoped off for scripts/
+        only; every other PSR-12 law still applies. No Generic.Files.
+        LineLength scoping is added: the 121-char literal the sibling
+        comments cite is not in this copy — measured 2026-12-27, the longest
+        line is exactly 120, under the soft-limit warning threshold — so such
+        a rule would be the dead config this step exists to delete.
+    -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>scripts/</exclude-pattern>
+    </rule>
 </ruleset>

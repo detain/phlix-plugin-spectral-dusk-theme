@@ -1,11 +1,31 @@
 parameters:
     level: 9
     scanDirectories:
+        # dev-stubs are INDEXED here (deliberately included) so the host
+        # contracts resolve when src/ is analyzed; see the stub headers.
         - dev-stubs
     paths:
         - src
-    excludePaths:
-        - vendor
+        # tests/ joins the corpus [S-themes-011, findings themes-020]:
+        # S-themes-003 brought the suite current-generation, which is the
+        # hard prereq for this widening. The three level-9 findings it
+        # surfaced in SpectralDuskPluginTest (one already-narrowed
+        # assertIsArray, two mixed-offset accesses) are fixed in the
+        # emerald-abyss family shape rather than ignored.
         - tests
-    reportUnmatchedIgnoredErrors: false
+        # scripts/ joins too: security-audit-check.php is the code that
+        # DECIDES the audit verdict and must not be the least-checked PHP in
+        # the repo. Measured level-9-clean on 2026-12-27 at this tip; the
+        # paths entry is the tripwire that keeps it that way. The file is
+        # byte-frozen as the S440 family identity anchor, so future findings
+        # there are cured config-side or upstream, never by editing the gate.
+        - scripts
+    # The former excludePaths (vendor, tests) and
+    # reportUnmatchedIgnoredErrors: false are removed, not migrated: vendor
+    # sits outside every path above, so its exclusion could only ever exclude
+    # nothing; the tests exclusion is precisely what this widening deletes;
+    # and reportUnmatchedIgnoredErrors: false is the setting that makes a
+    # dead ignore permanent and undetectable. Omitted here = PHPStan's
+    # default true: any future ignore that stops matching surfaces instead
+    # of rotting (worst-case file across the family; review themes-020).
     editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'

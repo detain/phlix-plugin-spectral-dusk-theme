@@ -112,7 +112,11 @@ final class SpectralDuskPluginTest extends TestCase
     {
         $themes = $this->plugin->providedThemes();
 
-        $this->assertIsArray($themes);
+        // No assertIsArray here: providedThemes() is declared `: array`, so the
+        // language itself enforces arrayness and PHPStan level 9 flagged the
+        // assertion as one that can never fail (method.alreadyNarrowedType,
+        // the finding that kept tests/ out of the analysed corpus until
+        // [S-themes-011]). Count + shape are the real checks.
         $this->assertNotEmpty($themes, 'Plugin must provide at least one theme');
 
         $theme = $themes[0];
@@ -183,8 +187,13 @@ final class SpectralDuskPluginTest extends TestCase
     public function testRingTokensCarryTheContrastLawRgbaShape(): void
     {
         foreach ($this->plugin->providedThemes() as $theme) {
+            // The payload map is array<array-key, mixed>, so 'tokens' reads as
+            // mixed and offsetting it is a level-9 finding (the family shape,
+            // emerald-abyss :186). The cast keeps the ?? null guard honest:
+            // a missing token still fails the assertIsString below.
+            $tokens = (array) ($theme['tokens'] ?? []);
             foreach (self::RING_TOKENS as $token) {
-                $value = $theme['tokens'][$token] ?? null;
+                $value = $tokens[$token] ?? null;
                 $this->assertIsString($value, "Ring token {$token} must ship a string value");
                 $this->assertSame(
                     1,
@@ -207,9 +216,11 @@ final class SpectralDuskPluginTest extends TestCase
     public function testAdjacencyGroundPairsCarryTheContrastLawHexShape(): void
     {
         foreach ($this->plugin->providedThemes() as $theme) {
+            // Mixed-offset law as in the ring test above [S-themes-011].
+            $tokens = (array) ($theme['tokens'] ?? []);
             foreach (self::ADJACENCY_PAIRS as [$ground, $adjacent]) {
                 foreach ([$ground, $adjacent] as $token) {
-                    $value = $theme['tokens'][$token] ?? null;
+                    $value = $tokens[$token] ?? null;
                     $this->assertIsString($value, "Ground token {$token} must ship a string value");
                     $this->assertSame(
                         1,
