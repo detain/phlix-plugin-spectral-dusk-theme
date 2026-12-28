@@ -29,10 +29,10 @@ final class SpectralDuskPluginTest extends TestCase
 
     /**
      * Adjacency pairs: every ordered pair of raw ground tokens the ring law
-     * sweeps. Spectral's contrast suite binds the same-ground ring today;
-     * the full cross-adjacency matrix is NOT asserted on this palette — its
-     * cure is an owner-gated src token lift disclosed in the
-     * TokenContrastTest header — so all 4x4 pairs of the elevation stack
+     * sweeps. Spectral's contrast suite now binds the full cross-adjacency
+     * matrix (TokenContrastTest::testAccentRingMeetsNonTextMinimumUnderEveryAdjacency),
+     * unlocked by the owner-ruled n23 src token lift disclosed in the
+     * TokenContrastTest header; all 4x4 pairs of the elevation stack
      * are pinned here to the strict
      * #rrggbb form those legs' parseHex() consumes. The two composited glass
      * grounds and the input fill of the seven-ground sweep derive from tokens
@@ -269,9 +269,9 @@ final class SpectralDuskPluginTest extends TestCase
      * tokens the ring/adjacency sweep binds must carry the strict 6-digit
      * #rrggbb its parseHex() consumes. A 3- or 8-digit hex passes the host
      * grammar above yet crashes the adjacency leg — this table closes that
-     * gap ahead of the full cross-adjacency arm, which is not asserted on
-     * this palette pending the owner-gated src token lift (disclosed in
-     * the TokenContrastTest header).
+     * gap for the full cross-adjacency arm, now asserted on this palette
+     * after the owner-ruled n23 src token lift (disclosed in the
+     * TokenContrastTest header).
      */
     #[Test]
     public function testAdjacencyGroundPairsCarryTheContrastLawHexShape(): void

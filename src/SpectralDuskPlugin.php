@@ -84,20 +84,25 @@ final class SpectralDuskPlugin implements LifecycleInterface, ThemeSourceInterfa
                     '--accent'            => '#00e5cc',
                     '--accent-hover'      => '#33ffe8',
                     '--accent-active'     => '#00b8a3',
-                    // KNOWN LIMITATION (owner-gated values; do not silently
-                    // re-tune here — W-min157 ask-quote). Measured at this tip
-                    // via WCAG relative luminance: the .45 ring composites to
-                    // #036961 = 3.12:1 on --bg — the estate's thinnest honest
-                    // pass (midnight's .60 ring composites to 4.04:1 on its
-                    // own bg) — and only 2.68:1 against --border, so the
-                    // normal→focus transition barely shifts; the .12 soft halo
-                    // is 1.18:1 (effectively invisible; midnight uses .16).
-                    // The review's lift — ring to ~.55–.60 (4.19–4.87:1),
-                    // soft to ~.16 — fits the budget (teal as pure fill is
-                    // 12.76:1), but token VALUES are owner-watermark.
+                    // KNOWN LIMITATION RESOLVED under owner ruling n23
+                    // (phlix-themes::S-themes-004, 2026-12-28): the W-min157
+                    // ask-quote is granted and the ring lifted to the
+                    // review's own suggestion (.55–.60; .55 chosen).
+                    // Measured at this tip via WCAG relative luminance: the
+                    // .55 ring composites to #037f75 = 4.19:1 on --bg and
+                    // 3.60:1 against --border, so the normal→focus shift is
+                    // solid; the full cross-adjacency matrix worst pair is
+                    // 3.58:1 (painted on --bg, adjacent --surface-3) and the
+                    // same-ground worst is 4.01 on --surface-3. The old .45
+                    // composites to #036961 = 3.12:1 — the estate's thinnest
+                    // honest pass (midnight's .60 ring composites to 4.04:1
+                    // on its own bg) — and only 2.68:1 against --border. The
+                    // .12 soft halo is unchanged (1.18:1; midnight uses .16)
+                    // — outside this ruling's scope, still parked behind
+                    // the ask-quote.
                     // [review webux m1]
                     '--accent-soft'       => 'rgba(0, 229, 204, 0.12)',
-                    '--accent-ring'       => 'rgba(0, 229, 204, 0.45)',
+                    '--accent-ring'       => 'rgba(0, 229, 204, 0.55)',
                     '--accent-text'       => '#00ffe5',
                     // Background + elevation stack — deep purple undertones.
                     '--bg'                => '#06030a',

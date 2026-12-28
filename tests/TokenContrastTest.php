@@ -50,7 +50,8 @@ use RuntimeException;
  *  - `--accent-ring` is the sole desktop focus cue (the ui paints it as
  *    `box-shadow: 0 0 0 Npx var(--accent-ring)` after `outline: none`).
  *    Composited on every ground it is painted on, it must reach the 3:1 WCAG
- *    1.4.11 non-text minimum against its own ground; the same-ground law below is the binding bar for this palette.
+ *    1.4.11 non-text minimum against its own ground; the full adjacency
+ *    matrix below binds it against every adjacent ground.
  *
  * Boundary roles carry their own law [S-themes-22]. WCAG 1.4.11 asks 3:1
  * for UI-component boundaries, but phlix-ui src/tokens/contrast.test.ts
@@ -79,14 +80,12 @@ use RuntimeException;
  * these laws lives in phlix-ui src/tokens/contrast.test.ts — this file is the
  * PHP-side reconciliation twin; a law moved here should move there too.
  * The FULL cross-adjacency form of the ring law (every painted ground
- * against every adjacent ground) is NOT asserted on this palette:
- * spectral's wide elevation range drags the off-diagonal to 2.67:1
- * (painted on --bg, adjacent --surface-3) at the owner-watermarked .45
- * alpha — the cure is a token-value lift the src KNOWN LIMITATION
- * docblock parks behind the W-min157 ask-quote, so the weakness is
- * disclosed here rather than silently dropped [S-themes-08]. The
- * same-ground law below is the binding bar (worst 3.07:1 on
- * --surface-3; an alpha drop to .44 measures 2.99:1 and reddens it).
+ * against every adjacent ground) is asserted below [S-themes-08]: the
+ * ring alpha was lifted from the owner-watermarked .45 to .55 under
+ * owner ruling n23 (phlix-themes::S-themes-004, 2026-12-28), which
+ * grants the W-min157 ask-quote parked in the src docblock. Worst pair
+ * 3.58:1 (painted on --bg, adjacent --surface-3); the same-ground law
+ * below holds too (worst 4.01:1 on --surface-3).
  *
  * Values are parsed from providedThemes() so the law follows the palette;
  * it is not a duplicated constant table. The WCAG 1.4.3 math is recomputed
@@ -416,6 +415,43 @@ final class TokenContrastTest extends TestCase
                         $ratio
                     )
                 );
+            }
+        }
+    }
+
+    #[Test]
+    public function testAccentRingMeetsNonTextMinimumUnderEveryAdjacency(): void
+    {
+        // The full adjacency matrix [S-themes-08]: the focus cue can be
+        // painted on any ground while its neighbour is any other ground, so
+        // every painted state must clear the 3:1 non-text floor against
+        // every adjacent ground — composited, as painted.
+        foreach ($this->themeTokens() as $id => $tokens) {
+            $ring = $this->parseRgba($tokens['--accent-ring']);
+            $rgb = [];
+            foreach ($this->grounds($tokens) as $name => $hex) {
+                $rgb[$name] = $this->parseHex($hex);
+            }
+
+            foreach ($rgb as $name => $ground) {
+                $painted = $this->compositeOver($ring, $ground);
+                foreach ($rgb as $adjacentName => $adjacent) {
+                    $ratio = $this->contrastRatioRgb($painted, $adjacent);
+                    $this->assertGreaterThanOrEqual(
+                        self::NON_TEXT_RATIO,
+                        $ratio,
+                        sprintf(
+                            'Theme %s: --accent-ring %s painted on %s is'
+                            . ' %.2f:1 against adjacent %s — below the 3:1'
+                            . ' non-text floor',
+                            $id,
+                            $tokens['--accent-ring'],
+                            $name,
+                            $ratio,
+                            $adjacentName
+                        )
+                    );
+                }
             }
         }
     }
